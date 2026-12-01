@@ -4,118 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Study Corner</title>
-<meta name="theme-color" content="#0A1222">
+<meta name="theme-color" content="#0B0E14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@500&display=swap">
-<style>
-:root{
-  color-scheme:dark;
-  --bg:#0A1222; --surface:#111C31; --raised:#16233C; --sunk:#0C1528; --line:#22324F;
-  --ink:#EAF0FA; --muted:#8C9BB8; --faint:#5C6C8A;
-  --blue:#5B9BFF; --blue-deep:#2156C9; --blue-wash:#13284D;
-  --yellow:#FFD34D; --yellow-wash:#2E2814;
-  --good:#4FD1A5; --bad:#FF7A6B; --violet:#B9A2FF;
-  --display:"DM Serif Display", Georgia, serif;
-  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --r:16px;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(900px 500px at 85% -10%, rgba(91,155,255,.10), transparent 60%),radial-gradient(700px 400px at -10% 10%, rgba(255,211,77,.05), transparent 60%);background-attachment:fixed}
-a{color:var(--blue)}
-:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 80px}
-header{padding-block:28px 6px}
-.crumbs{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--yellow)}
-h1{font:400 clamp(40px,8vw,56px)/1 var(--display);margin:10px 0 0;color:var(--yellow)}
-h1 span{color:var(--ink)}
-.sub{color:var(--muted);margin-top:10px;max-width:60ch}
-h2{font:400 28px/1.15 var(--display);margin:32px 0 4px}
-h3{font:700 17px/1.3 var(--body);margin:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-top:14px;min-width:0}
-.card.y{border-color:rgba(255,211,77,.55);background:linear-gradient(160deg,var(--yellow-wash),var(--surface) 70%)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.spacer{flex:1}
-.muted{color:var(--muted)} .small{font-size:13px}
-.btn{display:inline-block;border:1px solid var(--line);background:var(--raised);padding:9px 15px;border-radius:11px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
-.btn:hover{border-color:var(--blue)}
-.btn.yel{background:var(--yellow);border-color:var(--yellow);color:#1A1405}
-.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
-.nums{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
-.nums b{display:block;font:500 24px var(--mono);font-variant-numeric:tabular-nums}
-.nums span{font-size:12px;color:var(--muted)}
-.course{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--blue-wash);color:var(--blue)}
-.item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.item:first-of-type{border-top:0}
-.ic{width:42px;height:46px;border-radius:8px;display:grid;place-items:center;font:500 10px var(--mono);color:#0A1222}
-.ic.ppt{background:var(--yellow)} .ic.web{background:var(--blue)} .ic.aud{background:var(--violet)}
-.t{font-weight:700;overflow-wrap:anywhere}
-.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.steps{margin:8px 0 0;padding-left:20px}
-.steps li{margin:6px 0}
-.note{border-left:3px solid var(--yellow);padding:6px 0 6px 12px;color:var(--muted);font-size:13.5px;margin-top:12px}
-@media (max-width:560px){
-  .item{grid-template-columns:36px minmax(0,1fr)}
-  .ic{width:36px;height:40px}
-  .acts{grid-column:2;justify-content:flex-start}
-}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/hub.css">
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="crumbs"><a href="../">Shift Board</a> / Study</div>
     <h1>Study <span>Corner</span></h1>
-    <p class="sub">Lecture decks, study guides and practice sets for Cohort 38, plus quizzes that track your score and bring back what you missed.</p>
+    <p class="sub">Every quiz, guide and drill for Cohort 38, sorted by course. ATI first: practice, remediate, then let the Tutor fill the gaps.</p>
   </header>
-
-  <section class="card y">
-    <div class="row"><h3>Quiz Room</h3><span class="spacer"></span><a class="btn yel" href="quiz.html">Open quizzes</a></div>
-    <div class="nums" id="nums"></div>
-    <div id="due"></div>
-  </section>
-
-  <section class="card" style="border-color:rgba(185,162,255,.5)">
-    <div class="row"><h3>Podcast Library</h3><span class="spacer"></span><a class="btn" href="../podcasts/">Listen</a></div>
-    <p class="muted small" style="margin:6px 0 0" id="podInfo">NotebookLM study podcasts by topic, with search and transcripts.</p>
-  </section>
-
-  <div id="courses"></div>
-
-  <h2>Study guides &amp; practice sets</h2>
-  <p class="muted small">Interactive pages built during the semester. The practice sets keep their own scores in this browser.</p>
-  <div id="guides"></div>
-
-  <div id="notesWrap" hidden>
-    <h2>My notes</h2>
-    <p class="muted small">Notability PDFs I've approved for the site.</p>
-    <section class="card" id="notes"></section>
+  <div class="panel">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <main class="view" id="view"></main>
   </div>
-
-  <h2>Adding new content</h2>
-  <section class="card">
-    <h3>NotebookLM podcast</h3>
-    <ol class="steps">
-      <li>Download the Audio Overview into <b>Nursing Website Content / NotebookLM Podcasts</b> in Google Drive.</li>
-      <li>On the PC, run the sync. The episode is imported and transcribed privately.</li>
-      <li>Set <b>approved</b> to <b>yes</b> in <code>episodes.csv</code> (and <b>transcript_public</b> if you want the transcript on the site), then sync again with publishing on.</li>
-    </ol>
-    <h3 style="margin-top:14px">Notability note</h3>
-    <ol class="steps">
-      <li>Copy the PDF from <b>Notability Notes</b> into <b>Approved for Website</b>. Nothing else in Notability Notes is ever read.</li>
-      <li>Sync with publishing on. Removing the PDF from Approved for Website takes it off the site at the next sync.</li>
-    </ol>
-    <div class="note">Private Reference Materials and everything not approved stay off GitHub. This site is public, so approve only material without names, grades or patient details.</div>
-    <div class="row" style="margin-top:14px" id="links-anchor">
-      <a class="btn sm" id="driveLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open my Drive folder</a>
-      <a class="btn sm" href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a>
-      <button class="btn sm" id="setDrive" type="button">Set folder link</button>
-    </div>
-  </section>
 </div>
+<a class="float" href="../tutor/">&#128172; Ask the Tutor</a>
+
 <script src="questions.js"></script>
 <script src="chapters.js"></script>
 <script>
@@ -123,88 +30,182 @@ h3{font:700 17px/1.3 var(--body);margin:0}
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const read = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
 const DECKS = window.DECKS || [], BANK = window.QBANK || [];
-let P = {}; try { P = JSON.parse(localStorage.getItem("studycorner.quiz.v1")) || {}; } catch {}
-const Q = P.q || {};
+const Q = (read("studycorner.quiz.v1") || {}).q || {};
+const ATI = read("ati.v1") || {};
+const BOARD = read("shiftboard.v1") || {};
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const dchip = s => { const d = parse(s); return `${DOW[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`; };
+const daysTo = s => Math.round((parse(s) - today()) / 864e5);
 
-const tot = BANK.reduce((a, q) => a + (Q[q.id]?.seen || 0), 0), right = BANK.reduce((a, q) => a + (Q[q.id]?.right || 0), 0);
-const mis = BANK.filter(q => Q[q.id]?.m), due = mis.filter(q => (Q[q.id].due || 0) <= Date.now());
-$("#nums").innerHTML = `<div><b>${BANK.length}</b><span>questions</span></div><div><b>${tot ? Math.round(right / tot * 100) + "%" : "—"}</b><span>your accuracy</span></div><div><b>${mis.length}</b><span>in mistake log</span></div><div><b>${(P.attempts || []).length}</b><span>quizzes taken</span></div>`;
-if (due.length) $("#due").innerHTML = `<div class="row" style="margin-top:14px"><span class="muted small">${due.length} missed question${due.length > 1 ? "s are" : " is"} due for review.</span><span class="spacer"></span><a class="btn sm" href="quiz.html?mode=mistakes&start=1">Review now</a></div>`;
+/* practiced status for a set of questions, in the reference's "not practiced yet" pill */
+function stat(qs){
+  const seen = qs.reduce((a, q) => a + (Q[q.id]?.seen || 0), 0), right = qs.reduce((a, q) => a + (Q[q.id]?.right || 0), 0);
+  if (!seen) return `<span class="pill">not practiced yet</span>`;
+  const p = Math.round(right / seen * 100);
+  return `<span class="pill ${p >= 80 ? "good" : p >= 65 ? "mid" : "low"}">${p}% · ${seen} answered</span>`;
+}
+const tool = (href, color, title, badge, desc, pill = "", ext = false) =>
+  `<a class="tool c-${color}" href="${esc(href)}"${ext ? ` target="_blank" rel="noopener"` : ""}><h3>${esc(title)}${pill}</h3><span class="badge b-${color}">${esc(badge)}</span><p>${desc}</p></a>`;
+const line = (t, sub, acts) => `<div class="line"><div class="t">${t}${sub ? `<small>${sub}</small>` : ""}</div><div class="row" style="gap:6px">${acts}</div></div>`;
+const sec = (title, chips, body, open = false) =>
+  `<details class="sec"${open ? " open" : ""}><summary><span class="st">${esc(title)}</span><span class="chips">${chips}</span></summary><div class="body">${body}</div></details>`;
+const chip = (t, hot) => `<span class="chip${hot ? " hot" : ""}">${esc(t)}</span>`;
+const dateChip = s => { const n = daysTo(s); return chip(n < 0 ? `done ${dchip(s)}` : n === 0 ? "today" : dchip(s), n >= 0 && n <= 7); };
 
-const COURSES = [
-  { code: "NUR 326", name: "Medical-Surgical Nursing" },
-  { code: "NUR 333", name: "Pharmacological Applications" },
-  { code: "NUR 332", name: "Nutrition (Topics in Nursing)" }
-];
-const GUIDES = [
-  { term: "This term", items: [
-    ["NUR 326", "Med-Surg Exam Guide", "med-surg-exam-guide.html"],
-    ["NUR 326", "Neuro Practice Set", "neuro-practice-set.html"],
-    ["NUR 326", "Respiratory Practice Set", "respiratory-practice-set.html"],
-    ["NUR 333", "Pharm Apps Midterm Guide", "pharm-apps-midterm-guide.html"],
-    ["NUR 333", "Pharm Apps NGN Quiz", "pharm-apps-ngn-quiz.html"],
-    ["NUR 328", "Community Health Case Studies", "community-health-case-studies.html"],
-    ["Pharm", "Dosage Calculation Drill", "dosage-calculation-drill.html"]
-  ]},
-  { term: "Quarter 1 review", items: [
-    ["Q1", "Finals Review, Cohort 38 Quarter 1", "finals-review-q1.html"],
-    ["Q1", "Essentials Final Practice Exam", "essentials-final-practice-1.html"],
-    ["Q1", "Essentials Final Practice Exam, Set 2", "essentials-final-practice-2.html"],
-    ["Q1", "Head-to-Toe Assessment", "head-to-toe-assessment.html"],
-    ["NUR 312", "NUR 312 Pharm Guide", "nur312-pharm-guide.html"],
-    ["NUR 312", "NUR 312 Exam 3: Pharmacology Study Guide", "nur312-exam3-pharm-guide.html"],
-    ["NUR 312", "Levothyroxine Drug Card", "levothyroxine-drug-card.html"],
-    ["NUR 315", "NUR 315 Study Guide, Weeks 7, 8 & 10", "nur315-study-guide.html"],
-    ["NUR 315", "NUR 315 Practice Test, Weeks 7, 8 & 10", "nur315-practice-test.html"],
-    ["Patho", "Weeks 8–9 Pathophysiology: Renal, Endocrine, Reproductive", "weeks8-9-pathophysiology.html"],
-    ["Patho", "Weeks 8–9 Study Guide: Renal, Endocrine & Reproductive", "weeks8-9-renal-endocrine-repro.html"],
-    ["NUR 311", "Ch. 18 Urinary System Disorders", "ch18-urinary-disorders.html"]
-  ]}
-];
-
-$("#courses").innerHTML = COURSES.map(c => {
-  const ds = DECKS.filter(d => d.course === c.code && d.kind !== "chapter");
-  const chs = DECKS.filter(d => d.course === c.code && d.kind === "chapter");
-  const areas = [...new Set(chs.map(d => d.area))];
-  return `<h2>${esc(c.name)}</h2><div class="row"><span class="course">${esc(c.code)}</span><span class="spacer"></span><a class="btn sm" href="quiz.html?course=${encodeURIComponent(c.code)}">Quiz the whole course</a></div>
-  <section class="card">${ds.map(d => {
-    const qs = BANK.filter(q => q.deck === d.id), s = qs.reduce((a, q) => a + (Q[q.id]?.seen || 0), 0), r = qs.reduce((a, q) => a + (Q[q.id]?.right || 0), 0);
-    return `<div class="item"><div class="ic ppt">PPTX</div>
-      <div style="min-width:0"><div class="t">${esc(d.name)}</div><div class="small muted">${esc(d.ch)} · ${qs.length} questions${s ? ` · ${Math.round(r / s * 100)}% so far` : ""}</div></div>
-      <div class="acts"><a class="btn sm yel" href="quiz.html?deck=${d.id}&start=1">Quiz</a><a class="btn sm" href="../decks/${encodeURI(d.file)}" download>Slides</a></div></div>`;
-  }).join("")}
-  ${c.code === "NUR 326" ? `<div class="item"><div class="ic aud">POD</div><div style="min-width:0"><div class="t">Med-Surg Weeks 1–2 Podcast: Maya &amp; Dee</div><div class="small muted">Opens on claude.ai, so only you can see it while signed in</div></div><div class="acts"><a class="btn sm" href="https://claude.ai/artifact/VgMtkakjW9LhWvLtSHBj4v" target="_blank" rel="noopener">Open</a></div></div>` : ""}
-  </section>
-  ${chs.length ? `<section class="card"><div class="row"><h3>Textbook chapter quizzes</h3><span class="spacer"></span><span class="small muted">Hinkle chapters · review-book areas</span></div>
-    <p class="small muted" style="margin:6px 0 0">Your own copy of the book lives in the <a href="../#library">Library</a>, which keeps it on your device and off GitHub.</p>
-    ${areas.map(a => `<div class="lbl" style="font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px">${esc(a)}</div>${chs.filter(d => d.area === a).map(d => {
-      const qs = BANK.filter(q => q.deck === d.id), s = qs.reduce((x, q) => x + (Q[q.id]?.seen || 0), 0), r = qs.reduce((x, q) => x + (Q[q.id]?.right || 0), 0);
-      return `<div class="item"><div class="ic web">${esc(d.id.slice(2))}</div><div style="min-width:0"><div class="t">${esc(d.name)}</div><div class="small muted">${qs.length} questions${s ? ` · ${Math.round(r / s * 100)}% so far` : ""}</div></div><div class="acts"><a class="btn sm yel" href="quiz.html?deck=${d.id}&start=1">Quiz</a></div></div>`;
-    }).join("")}`).join("")}
-  </section>` : ""}`;
-}).join("");
-
-$("#guides").innerHTML = GUIDES.map(g => `<section class="card"><h3 style="margin-bottom:6px">${esc(g.term)}</h3>${g.items.map(([c, t, f]) => `
-  <div class="item"><div class="ic web">${esc(c.replace("NUR ", ""))}</div><div style="min-width:0"><div class="t">${esc(t)}</div><div class="small muted">${esc(c)}</div></div><div class="acts"><a class="btn sm" href="../guides/${f}">Open</a></div></div>`).join("")}</section>`).join("");
-
-fetch("../podcasts/episodes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(eps => {
-  if (Array.isArray(eps) && eps.length) $("#podInfo").textContent = `${eps.length} episode${eps.length > 1 ? "s" : ""} · ${[...new Set(eps.map(e => e.category))].join(", ")}`;
-}).catch(() => {});
-fetch("../notes/notes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(ns => {
-  if (!Array.isArray(ns) || !ns.length) return;
-  $("#notesWrap").hidden = false;
-  $("#notes").innerHTML = ns.map(n => `<div class="item"><div class="ic ppt">PDF</div><div style="min-width:0"><div class="t">${esc(n.title)}</div><div class="small muted">${esc(n.folder || "Notability")} · ${n.kb >= 1024 ? (n.kb / 1024).toFixed(1) + " MB" : n.kb + " KB"}</div></div><div class="acts"><a class="btn sm" href="../notes/${encodeURIComponent(n.file)}" target="_blank" rel="noopener">Open</a></div></div>`).join("");
-}).catch(() => {});
-
-/* Drive folder link is kept in this browser only, so a private folder URL never goes into the public repo. */
-const DK = "studycorner.driveFolder";
-try { const u = localStorage.getItem(DK); if (u) $("#driveLink").href = u; } catch {}
-$("#setDrive").onclick = () => {
-  const u = prompt("Paste the link to your Notability folder in Google Drive:");
-  if (u && /^https:\/\/drive\.google\.com\//.test(u.trim())) { try { localStorage.setItem(DK, u.trim()); } catch {} $("#driveLink").href = u.trim(); }
-  else if (u) alert("That doesn't look like a Google Drive link.");
+/* ---------- course data ---------- */
+const COURSES = {
+  pharm: {
+    tab: "Pharm", code: "NUR 333", name: "Pharmacological Applications", area: "pharm", plan: /pharm/i,
+    guides: [
+      ["Pharm Apps Midterm Guide", "pharm-apps-midterm-guide.html", "Weeks 1–5 · autonomic, neuro, respiratory, renal, cardiac, GI"],
+      ["Pharm Apps NGN Quiz", "pharm-apps-ngn-quiz.html", "Next-gen style cases with bowtie and matrix items"],
+      ["Dosage Calculation Drill", "dosage-calculation-drill.html", "Weight-based, IV rates, reconstitution"]
+    ],
+    exams: [
+      ["Pharm ATI Practice Assessment", "2026-12-10", "", ["Take it timed, like the real thing", "Read every rationale, right and wrong", "Log each missed topic with 3 critical points in the ATI hub"]],
+      ["Pharm ATI Proctored", "2026-12-17", "All weeks", ["Practice remediations due the same day", "High-alert drugs, antidotes, therapeutic levels", "Goal: Level 2 or higher"]],
+      ["Final Exam", "2027-01-07", "Ch 1–58", ["Group project and proctored remediations also due", "Cumulative: weeks 1–9"]]
+    ]
+  },
+  nutrition: {
+    tab: "Nutrition", code: "NUR 332", name: "Nutrition (Topics in Nursing)", area: "nutrition", plan: /nutrition/i,
+    guides: [],
+    exams: [
+      ["Nutrition Practice ATI", "2026-12-03", "", ["Pull the report as soon as you finish", "Start the remediation binder: one page per topic, 3 critical points"]],
+      ["Nutrition Exam 3", "2026-12-10", "Ch 13–17", ["GI, liver/gallbladder/pancreas, diabetes", "Metabolic stress, cardiopulmonary"]],
+      ["Nutrition Proctored ATI", "2026-12-17", "Ch 1–20", ["Remediation binder collected before the test. No late binders.", "Proctored remediation due Dec 24"]],
+      ["Cumulative Final", "2027-01-07", "Ch 1–20", ["Need 77% class grade and 77% exam average"]]
+    ]
+  },
+  medsurg: {
+    tab: "Med-Surg", code: "NUR 326", name: "Medical-Surgical Nursing", area: "medsurg", plan: /med-surg|hospice/i,
+    guides: [
+      ["Med-Surg Exam Guide", "med-surg-exam-guide.html", "Priority, delegation and system reviews"],
+      ["Neuro Practice Set", "neuro-practice-set.html", "Stroke, ICP, seizures, spinal cord injury"],
+      ["Respiratory Practice Set", "respiratory-practice-set.html", "ABGs, COPD, pneumonia, chest tubes"]
+    ],
+    exams: []
+  }
 };
+const TABS = [["pharm", "Pharm"], ["nutrition", "Nutrition"], ["medsurg", "Med-Surg"], ["tools", "Tools"], ["archive", "Archive"]];
+
+function planCard(c){
+  const t = today();
+  const blocks = (BOARD.events || []).filter(e => e.type === "study" && c.plan.test(e.title) && parse(e.date) >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const desc = blocks.length ? blocks.map(b => `<b style="color:var(--ink)">${dchip(b.date)}</b> ${esc(b.title)}`).join(" · ")
+    : "Your study blocks live in the Shift Board schedule. Open it once to load the plan, or add your own blocks.";
+  return tool("../#schedule", "cyan", "This Week's Plan", "Advisor", desc);
+}
+
+function courseView(key){
+  const c = COURSES[key];
+  const decks = DECKS.filter(d => d.course === c.code && d.kind !== "chapter");
+  const chs = DECKS.filter(d => d.course === c.code && d.kind === "chapter");
+  const ids = new Set([...decks, ...chs].map(d => d.id));
+  const qs = BANK.filter(q => ids.has(q.deck));
+  const mis = qs.filter(q => Q[q.id]?.m), due = mis.filter(q => (Q[q.id].due || 0) <= Date.now());
+  const rem = (ATI.rem || []).filter(r => (r.course || "") === key), open = rem.filter(r => !r.done).length;
+  const next = c.exams.find(e => daysTo(e[1]) >= 0);
+  let h = `<a class="drill" href="quiz.html?course=${encodeURIComponent(c.code)}&mode=mistakes&start=1"><span>Drill my weak questions</span><span>${mis.length ? `${due.length} due · ${mis.length} in log` : "nothing missed yet"}</span></a>`;
+  h += planCard(c);
+  if (qs.length) h += tool(`quiz.html?course=${encodeURIComponent(c.code)}`, "violet", `${c.tab} Question Bank`, "Daily",
+    `${qs.length}Q from your lecture decks${chs.length ? " and Hinkle chapters" : ""} · missed questions come back spaced · 10 to 20 a day before your ATI set`, stat(qs));
+  h += tool(`../ati/#remediation`, "red", `ATI Remediation — ${c.tab}`, "ATI",
+    rem.length ? `${rem.length} topic${rem.length > 1 ? "s" : ""} logged · ${open} still to remediate · 3 critical points each, printable for the binder` : "Log every topic from your ATI report · 3 critical points each · print it for the binder",
+    rem.length ? `<span class="pill ${open ? "mid" : "good"}">${open ? `${open} open` : "all done"}</span>` : "");
+  if (next) h += tool(`../ati/`, "yellow", `${next[0]} — ${dchip(next[1])}`, daysTo(next[1]) === 0 ? "Today" : `${daysTo(next[1])} days`, esc(next[3].join(" · ")));
+  h += tool(`../ati/#levelup`, "orange", `LevelUp RN — ${c.tab}`, "LevelUp", "Your membership videos by topic · pin the YouTube video you used · tick it off · keep your own notes next to it");
+  h += tool(`../tutor/?course=${key}`, "green", `Claude Tutor — teach me ${c.tab}`, "Tutor", "Teach-back, ATI-style questions with rationales, NGN cases · picks up your logged weak topics");
+  c.guides.forEach(([t, f, d]) => h += tool(`../guides/${f}`, "rose", t, "Guide", esc(d)));
+  c.exams.forEach(([t, d, ch, pts]) => h += sec(t, dateChip(d) + (ch ? chip(ch) : ""),
+    pts.map(p => line(esc(p), "", "")).join("") + line("", "", `<a class="btn sm" href="../tutor/?course=${key}&mode=quiz">Quiz me</a><a class="btn sm" href="../ati/#remediation">Remediation</a>`), daysTo(d) >= 0 && daysTo(d) <= 3));
+  if (decks.length) h += sec("Lecture decks", chip(`${decks.length} weeks`), decks.map(d => {
+    const dq = BANK.filter(q => q.deck === d.id);
+    return line(esc(d.name), `${esc(d.ch)} · ${dq.length} questions`, `${stat(dq)}<a class="btn sm pri" href="quiz.html?deck=${d.id}&start=1">Quiz</a><a class="btn sm" href="../decks/${encodeURI(d.file)}" download>Slides</a>`);
+  }).join(""));
+  [...new Set(chs.map(d => d.area))].forEach(a => {
+    const list = chs.filter(d => d.area === a), aq = BANK.filter(q => list.some(d => d.id === q.deck));
+    h += sec(a, chip(list.map(d => d.id.slice(2)).join(", ").replace(/^/, "Ch ")), list.map(d => {
+      const dq = BANK.filter(q => q.deck === d.id);
+      return line(esc(d.name), `${dq.length} questions`, `${stat(dq)}<a class="btn sm pri" href="quiz.html?deck=${d.id}&start=1">Quiz</a>`);
+    }).join(""));
+  });
+  return h;
+}
+
+/* ---------- tools + archive ---------- */
+let NOTES = [], PODS = [];
+const TOOLS = () => [
+  ["Planning & habits", [
+    ["../#schedule", "green", "Semester Calendar", "Calendar", "Every class, clinical, exam and ATI date · your study plan blocks in pink · add your own"],
+    ["../ati/", "red", "ATI Hub", "ATI", "Countdowns · practice and proctored scores · remediation tracker · test-day checklist"],
+    ["../#today", "violet", "Today", "Daily", "What's on today and the next two weeks"]
+  ]],
+  ["Teach me", [
+    ["../tutor/", "green", "Claude Tutor", "Tutor", "Chat with Claude: teach-back, ATI-style quizzes with rationales, NGN case studies"],
+    ["../ati/#levelup", "orange", "LevelUp RN Library", "LevelUp", "Your membership topics by ATI area · pinned YouTube videos · watched checkboxes · your notes"]
+  ]],
+  ["Practice", [
+    ["quiz.html", "violet", "Quiz Room", "All", `${BANK.length}Q across every course · mistake log with spaced review`],
+    ["../guides/dosage-calculation-drill.html", "yellow", "Dosage Calculation Drill", "Math", "Weight-based dosing, IV rates, reconstitution"]
+  ]],
+  ["Listen", [
+    ["../podcasts/", "cyan", "Podcast Library", "Audio", PODS.length ? `${PODS.length} NotebookLM episodes · ${[...new Set(PODS.map(e => e.category))].join(", ")}` : "NotebookLM study podcasts by topic, with search and transcripts"]
+  ]],
+  ...(NOTES.length ? [["My notes", NOTES.map(n => [`../notes/${encodeURIComponent(n.file)}`, "rose", n.title, "PDF", `${esc(n.folder || "Notability")} · ${n.kb >= 1024 ? (n.kb / 1024).toFixed(1) + " MB" : n.kb + " KB"}`, "", true])]] : [])
+];
+const ARCHIVE = [
+  ["Quarter 1 review", [
+    ["Finals Review, Cohort 38 Quarter 1", "finals-review-q1.html"], ["Essentials Final Practice Exam", "essentials-final-practice-1.html"],
+    ["Essentials Final Practice Exam, Set 2", "essentials-final-practice-2.html"], ["Head-to-Toe Assessment", "head-to-toe-assessment.html"]
+  ]],
+  ["NUR 312 · Pharm 1", [["NUR 312 Pharm Guide", "nur312-pharm-guide.html"], ["Exam 3: Pharmacology Study Guide", "nur312-exam3-pharm-guide.html"], ["Levothyroxine Drug Card", "levothyroxine-drug-card.html"]]],
+  ["NUR 315 · Patho", [["NUR 315 Study Guide, Weeks 7, 8 & 10", "nur315-study-guide.html"], ["NUR 315 Practice Test", "nur315-practice-test.html"],
+    ["Weeks 8–9 Pathophysiology", "weeks8-9-pathophysiology.html"], ["Weeks 8–9 Renal, Endocrine & Reproductive", "weeks8-9-renal-endocrine-repro.html"], ["Ch 18 Urinary System Disorders", "ch18-urinary-disorders.html"]]],
+  ["NUR 328 · Public Health", [["Community Health Case Studies", "community-health-case-studies.html"]]]
+];
+let query = "";
+function toolsView(){
+  const hit = (...s) => !query || s.join(" ").toLowerCase().includes(query);
+  const groups = TOOLS().map(([g, items]) => [g, items.filter(i => hit(g, i[2], i[3], i[4]))]).filter(([, i]) => i.length);
+  return `<label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="tq" placeholder="Search all study tools…" value="${esc(query)}" autocomplete="off"></label>
+  <div id="tl" class="view">${groups.length ? groups.map(([g, items]) => `<div class="lbl">${esc(g)}</div>${items.map(i => tool(...i)).join("")}`).join("") : `<div class="empty">No tools match.</div>`}</div>
+  ${sec("Adding new content", "", `<p class="small muted" style="margin:0"><b>NotebookLM podcast:</b> download the Audio Overview into <b>Nursing Website Content / NotebookLM Podcasts</b>, run the sync on the PC, set <b>approved</b> to yes in <code>episodes.csv</code>, sync again with publishing on.</p>
+    <p class="small muted" style="margin:0"><b>Notability note:</b> copy the PDF into <b>Approved for Website</b> and sync with publishing on. Removing it takes it off the site at the next sync.</p>
+    <p class="small muted" style="margin:0">This site is public, so approve only material without names, grades or patient details. LevelUp RN membership files stay private: link to them, don't upload them.</p>
+    <div class="row"><a class="btn sm" id="driveLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open my Drive folder</a><a class="btn sm" href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a><button class="btn sm" id="setDrive" type="button">Set folder link</button></div>`)}`;
+}
+function archiveView(){
+  return ARCHIVE.map(([g, items]) => `<div class="lbl">${esc(g)}</div>${items.map(([t, f]) => tool(`../guides/${f}`, "violet", t, "Review", "Interactive guide · keeps its own score in this browser")).join("")}`).join("");
+}
+
+/* ---------- tabs ---------- */
+let cur = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "pharm";
+function render(){
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join("");
+  $("#view").innerHTML = COURSES[cur] ? courseView(cur) : cur === "tools" ? toolsView() : archiveView();
+  if (cur === "tools") wireTools();
+}
+function wireTools(){
+  const i = $("#tq"); i.oninput = () => { query = i.value.trim().toLowerCase(); const p = i.selectionStart; render(); const n = $("#tq"); n.focus(); n.setSelectionRange(p, p); };
+  const DK = "studycorner.driveFolder";
+  try { const u = localStorage.getItem(DK); if (u) $("#driveLink").href = u; } catch {}
+  $("#setDrive").onclick = () => {
+    const u = prompt("Paste the link to your Notability folder in Google Drive:");
+    if (u && /^https:\/\/drive\.google\.com\//.test(u.trim())) { try { localStorage.setItem(DK, u.trim()); } catch {} $("#driveLink").href = u.trim(); }
+    else if (u) alert("That doesn't look like a Google Drive link.");
+  };
+}
+$("#tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; cur = b.dataset.tab; history.replaceState(null, "", "#" + cur); render(); };
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) { cur = h; render(); } });
+render();
+
+fetch("../podcasts/episodes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(e => { if (Array.isArray(e)) { PODS = e; if (cur === "tools") render(); } }).catch(() => {});
+fetch("../notes/notes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(n => { if (Array.isArray(n)) { NOTES = n; if (cur === "tools") render(); } }).catch(() => {});
 })();
 </script>
 </body>

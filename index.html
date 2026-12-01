@@ -14,7 +14,7 @@
   --ink:#EAF0FA; --muted:#8C9BB8; --faint:#5C6C8A;
   --blue:#5B9BFF; --blue-deep:#2156C9; --blue-wash:#13284D;
   --yellow:#FFD34D; --yellow-deep:#E0A800; --yellow-wash:#2E2814;
-  --exam:#FFD34D; --class:#5B9BFF; --clinical:#4FD1A5; --assignment:#B9A2FF; --other:#8C9BB8; --alert:#FF7A6B;
+  --exam:#FFD34D; --class:#5B9BFF; --clinical:#4FD1A5; --assignment:#B9A2FF; --study:#F5A3C7; --other:#8C9BB8; --alert:#FF7A6B;
   --display:"DM Serif Display", Georgia, "Times New Roman", serif;
   --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -52,7 +52,7 @@ h1 span{color:var(--ink)}
 .cd.ghost{border-style:dashed;color:var(--muted);display:grid;place-items:center;text-align:center;font-weight:500}
 
 /* tabs */
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-top:22px;overflow-x:auto}
+.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-top:22px;overflow-x:auto}
 .tabs a{text-align:center;text-decoration:none;color:var(--muted);font-weight:700;padding:11px 6px;border-radius:11px;white-space:nowrap;font-size:14.5px}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current="page"]{background:var(--blue-deep);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
@@ -102,7 +102,7 @@ label.fl{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
 .es{font-size:13px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
 .tp{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
-.t-exam{color:var(--exam)} .t-class{color:var(--class)} .t-clinical{color:var(--clinical)} .t-assignment{color:var(--assignment)} .t-other{color:var(--other)}
+.t-exam{color:var(--exam)} .t-class{color:var(--class)} .t-clinical{color:var(--clinical)} .t-assignment{color:var(--assignment)} .t-study{color:var(--study)} .t-other{color:var(--other)}
 .tent{color:var(--alert)}
 .dh{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
 .dh.today{color:var(--yellow)}
@@ -166,8 +166,8 @@ label.fl{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
   .counts{gap:10px}
   .cd{padding:13px 14px}
   .cd .n{font-size:20px}
-  .tabs{grid-template-columns:repeat(6,auto);justify-content:space-between;gap:0;padding:5px;overflow:hidden}
-  .tabs a{font-size:12.5px;padding:10px 6px}
+  .tabs{grid-template-columns:repeat(8,auto);justify-content:space-between;gap:0;padding:5px;overflow-x:auto}
+  .tabs a{font-size:12px;padding:10px 5px}
   .fg{grid-template-columns:1fr}
   .file{grid-template-columns:36px minmax(0,1fr)}
   .fi{width:36px;height:44px}
@@ -189,6 +189,8 @@ label.fl{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
       <a href="#library">Library</a>
       <a href="#links">Links</a>
       <a href="study/" style="color:var(--yellow)">Study</a>
+      <a href="ati/" style="color:var(--yellow)">ATI</a>
+      <a href="tutor/" style="color:var(--yellow)">Tutor</a>
     </nav>
     <label class="search" for="gq">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -219,7 +221,7 @@ const fmtDay = d => `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`;
 const short = d => `${DOW[d.getDay()]}, ${d.getMonth() + 1}/${d.getDate()}`;
 const fmtSize = b => b > 1e9 ? (b/1e9).toFixed(1)+" GB" : b > 1e6 ? (b/1e6).toFixed(1)+" MB" : Math.max(1, Math.round(b/1e3))+" KB";
 const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
-const TYPES = { class:"Class", clinical:"Clinical", exam:"Exam", assignment:"Due", other:"Other" };
+const TYPES = { class:"Class", clinical:"Clinical", exam:"Exam", assignment:"Due", study:"Study", other:"Other" };
 const KINDS = { book:"Book", notability:"Notability", notebooklm:"NotebookLM", lecture:"Lecture / slides", other:"Other" };
 const COLORS = ["#5B9BFF","#FFD34D","#4FD1A5","#B9A2FF","#FF7A6B","#7FD3FF","#F5A3C7"];
 function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2200); }
@@ -228,7 +230,7 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; c
 const KEY = "shiftboard.v1";
 /* Term schedule: ECPI Cohort 0727E, Night shift, term 10/12/26 – 01/09/27 (student calendar printed Oct 1, 2026).
    Bump TERM_V whenever this block changes; the page swaps in the new term data and keeps everything you added yourself. */
-const TERM_V = 2;
+const TERM_V = 3;
 const ev = (id, title, type, courseId, date, start, end, location, extra = {}) =>
   ({ id, title, type, courseId, date, start, end, location, repeat: false, until: "", skip: [], tentative: false, notes: "", ...extra });
 const weekly = (prefix, title, courseId, start, end, rows, extra = {}) =>
@@ -315,6 +317,38 @@ const TERM = {
     ev("t-332-ati", "Nutrition Proctored ATI", "exam", "c-nur332", "2026-12-17", "12:00", "", ""),
     ev("t-332-prem", "Proctored ATI remediation due", "assignment", "c-nur332", "2026-12-24", "", "", "", { notes: "Due before final exams" }),
     ev("t-332-fin", "Nutrition Cumulative Final Exam", "exam", "c-nur332", "2027-01-07", "12:00", "", "", { notes: "Need 77% class grade and 77% exam average" }),
+
+    /* Study plan Dec 1 – Jan 6, built around the ATI dates above.
+       Each block: practice questions first, remediate every miss (3 critical points), LevelUp RN video for weak topics, spaced review. */
+    ...[
+      ["2026-12-01", "18:00", "20:00", "Nutrition Practice ATI prep", "Therapeutic diets: renal, cardiac, diabetic, GI, dysphagia (Ch 13–15). LevelUp RN Nutrition, then 30 Qs with the Tutor."],
+      ["2026-12-02", "18:00", "19:30", "Pharm Case Study 3 + nutrition flashcards", "Case Study 3 is due Thu. 20 min: sodium, potassium, protein and fluid restrictions."],
+      ["2026-12-03", "18:00", "19:00", "Pull the Nutrition Practice ATI report", "Log every missed topic in the ATI hub. Start a binder page per topic: 3 critical points each."],
+      ["2026-12-05", "10:00", "13:00", "Remediation binder + Pharm antibiotics & pain", "Finish Nutrition practice remediation. Then antibiotics (Ch 38–40) and pain (Ch 10, 42–44) with LevelUp RN Pharm."],
+      ["2026-12-06", "10:00", "13:00", "Nutrition Exam 3 prep (Ch 13–17)", "GI, liver/GB/pancreas, diabetes, metabolic stress, cardiopulmonary. Practice Qs, then teach-back with the Tutor."],
+      ["2026-12-07", "10:00", "13:00", "Pharm Practice ATI, timed", "Test conditions. Then read every rationale, right and wrong. Due Thu Dec 10."],
+      ["2026-12-08", "18:00", "20:00", "Pharm practice remediation + Nutrition Ch 16–17", "3 critical points per missed Pharm topic, then metabolic stress and cardiopulmonary nutrition."],
+      ["2026-12-09", "18:00", "19:30", "Nutrition Exam 3 final review", "Mixed practice Qs only. Re-read what you missed. Sleep by 2300."],
+      ["2026-12-10", "18:00", "19:00", "Plan the proctored push", "Sort missed topics from both practice ATIs in the ATI hub. Pick your 5 weakest."],
+      ["2026-12-12", "10:00", "13:00", "Pharm proctored prep: endocrine, cardiac, high-alert", "Endocrine (Ch 30–35), cardiac (Ch 22–25), insulin, anticoagulants, digoxin, antidotes. LevelUp RN Pharm."],
+      ["2026-12-13", "10:00", "13:00", "Nutrition proctored prep: Ch 18–20 + binder", "Kidney, neuro-psych, cancer & HIV nutrition. Finish the remediation binder (due Dec 17)."],
+      ["2026-12-14", "10:00", "13:00", "Mixed 60-question set (Pharm + Nutrition)", "Timed. Remediate every miss. Retest the 5 weakest topics with the Tutor."],
+      ["2026-12-15", "18:00", "20:00", "Pharm high-yield sweep", "Suffixes, black box warnings, therapeutic levels and labs, antidotes, insulin timing. LevelUp RN cram review."],
+      ["2026-12-16", "18:00", "19:30", "Light review + binder check", "Walk through the binder once and pack it. No new material. Sleep early."],
+      ["2026-12-19", "10:00", "13:00", "Proctored ATI remediation", "Use the focused review from both proctored reports. Due Dec 24."],
+      ["2026-12-20", "10:00", "12:00", "Finish proctored remediation", "Complete and save it for Nutrition and Pharm."],
+      ["2026-12-21", "10:00", "12:00", "Hospice clinical prep + Med-Surg review", "End-of-life care, comfort meds, signs of approaching death (Hinkle Ch 13). Clinical is Tue Dec 22."],
+      ["2026-12-23", "10:00", "11:00", "Submit proctored remediation", "Due Dec 24. Check both courses are uploaded."],
+      ["2026-12-28", "10:00", "13:00", "Pharm final: weeks 1–3", "Autonomic, anesthesia, neuro & mental health, respiratory & renal. Practice Qs first, then remediate."],
+      ["2026-12-29", "10:00", "13:00", "Nutrition final: Ch 1–9", "Macros, vitamins, minerals, energy balance. Practice Qs + Tutor teach-back."],
+      ["2026-12-30", "10:00", "13:00", "Pharm final: weeks 4–9", "Cardiac, GI, antibiotics, pain, endocrine."],
+      ["2026-12-31", "10:00", "12:00", "Nutrition final: Ch 10–15", "Lifespan, assessment, GI, liver, diabetes."],
+      ["2027-01-02", "10:00", "13:00", "Nutrition final: Ch 16–20", "Metabolic stress, cardiopulmonary, kidney, neuro-psych, cancer & HIV."],
+      ["2027-01-03", "10:00", "13:00", "Cumulative 75-question practice test", "Both courses mixed and timed. Remediate every miss."],
+      ["2027-01-04", "10:00", "13:00", "Pharm group project + remediation check", "Group project and proctored remediations are due Jan 7."],
+      ["2027-01-05", "18:00", "20:00", "Weak-area review", "Only the topics you missed on Jan 3. Tutor quiz mode on each."],
+      ["2027-01-06", "18:00", "19:30", "Light final review", "Skim the binder and drug cards. Sleep early for both finals tomorrow."]
+    ].map(([date, start, end, title, notes], i) => ev(`t-plan-${i + 1}`, title, "study", "", date, start, end, "", { notes })),
 
     /* Breaks */
     ev("t-thx", "Thanksgiving", "other", "", "2026-11-26", "", "", ""),
@@ -454,7 +488,7 @@ V.schedule = () => {
       <button class="btn sm" style="margin-top:auto" data-act="add-event" data-date="${k}" aria-label="Add on ${fmtDay(d)}">+</button></div>`;
   }
   const up = occurrences(today(), addDays(today(), 120)).filter(o => typeFilter === "all" || o.type === typeFilter);
-  const lbl = { all: "Everything", class: "Classes", clinical: "Clinicals", exam: "Exams", assignment: "Assignments", other: "Other" };
+  const lbl = { all: "Everything", class: "Classes", clinical: "Clinicals", exam: "Exams", assignment: "Assignments", study: "Study plan", other: "Other" };
   return `
   <div class="filters">${Object.keys(lbl).map(k => `<button class="f" data-tf="${k}" aria-pressed="${typeFilter === k}">${lbl[k]}</button>`).join("")}</div>
   <section class="card blue">
