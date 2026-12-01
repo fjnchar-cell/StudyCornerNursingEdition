@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Tutor</title>
+<meta name="theme-color" content="#0B0E14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/hub.css">
+<style>
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mode{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
+.mode b{display:block;font-size:14.5px}
+.mode span{font-size:12.5px;color:var(--muted)}
+.mode[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-wash)}
+.chat{display:grid;gap:12px}
+.msg{border-radius:14px;padding:12px 16px;max-width:100%;overflow-wrap:anywhere}
+.msg.user{background:var(--raised);justify-self:end;max-width:85%}
+.msg.bot{background:var(--card);border:1px solid var(--line)}
+.msg.bot p{margin:0 0 10px}.msg.bot p:last-child{margin:0}
+.msg.bot ul,.msg.bot ol{margin:0 0 10px;padding-left:22px}
+.msg.bot h4{margin:8px 0 6px;font-size:16px;color:var(--rose)}
+.msg.bot code{font:500 13px var(--mono);background:var(--sunk);padding:1px 5px;border-radius:5px}
+.msg.err{background:rgba(240,80,110,.1);border:1px solid var(--red);color:var(--ink)}
+.who{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.composer{position:sticky;bottom:0;background:var(--panel);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:48px;max-height:180px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.cursor::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--rose)}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:560px){ .modes{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="wrap" style="padding-bottom:24px">
+  <header>
+    <div class="crumbs"><a href="../">Shift Board</a> / <a href="../study/">Study</a> / Tutor</div>
+    <h1>Claude <span>Tutor</span></h1>
+    <p class="sub">Your exam tutor. It teaches in small chunks, asks you to explain it back, and quizzes you ATI-style with a rationale for every option.</p>
+  </header>
+  <div class="panel" style="padding-top:18px">
+    <main class="view">
+      <details class="sec" id="keyBox">
+        <summary><span class="st">Connect Claude</span><span class="chips" id="keyChip"></span></summary>
+        <div class="body">
+          <p class="small muted" style="margin:0">The tutor calls Claude with your own Anthropic API key. Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. API use is billed per message by Anthropic, separately from a Claude.ai subscription; set a monthly spend limit in the console.</p>
+          <p class="small muted" style="margin:0">The key is saved only in this browser and sent only to Anthropic. Use it on your own devices, not a shared computer.</p>
+          <div class="row"><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off" style="flex:1;min-width:16ch"><button class="btn pri" id="saveKey">Save key</button><button class="btn" id="clearKey">Remove</button></div>
+        </div>
+      </details>
+
+      <section class="tool c-green" style="padding-bottom:18px">
+        <h3>New session</h3><span class="badge b-green">Tutor</span>
+        <div class="grid2" style="margin-top:12px">
+          <label class="fl">Course<select id="course">
+            <option value="pharm">Pharm · NUR 333</option><option value="nutrition">Nutrition · NUR 332</option>
+            <option value="medsurg">Med-Surg · NUR 326</option><option value="any">Any / mixed ATI review</option></select></label>
+          <label class="fl">Topic<input type="text" id="topic" placeholder="e.g. Anticoagulants, renal diet, DKA"></label>
+        </div>
+        <div class="modes" id="modes" style="margin-top:12px"></div>
+        <div id="weak" class="quick" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="start">Start session</button><span class="spacer"></span><button class="btn sm" id="reset">Clear chat</button></div>
+      </section>
+
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="input" placeholder="Answer, ask a question, or say 'explain that differently'…" rows="2"></textarea>
+        <button class="btn pri" id="send">Send</button><button class="btn" id="stop" hidden>Stop</button>
+      </div>
+      <p class="small muted" style="margin:0">Study aid only. Check anything that matters against your textbook, your instructor and ATI. Never enter patient names or details.</p>
+    </main>
+  </div>
+</div>
+
+<script type="module">
+import Anthropic from "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.9.0/+esm";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+const KEY = "tutor.apiKey", CHAT = "tutor.chat.v1";
+const COURSES = { pharm: "Pharmacology (NUR 333, Lehne-style drug classes)", nutrition: "Nutrition (NUR 332)", medsurg: "Medical-Surgical Nursing (NUR 326, Hinkle/Brunner & Suddarth)", any: "mixed ATI review across pharmacology, nutrition and med-surg" };
+const MODES = {
+  teach: ["Teach me", "Small chunks + teach-back"],
+  quiz: ["Quiz me", "ATI-style, one at a time"],
+  case: ["NGN case", "Unfolding case study"],
+  explain: ["Explain a miss", "Paste a question I got wrong"]
+};
+const params = new URLSearchParams(location.search);
+let mode = MODES[params.get("mode")] ? params.get("mode") : "teach";
+if (COURSES[params.get("course")]) $("#course").value = params.get("course");
+if (params.get("topic")) $("#topic").value = params.get("topic");
+
+/* ---------- state ---------- */
+let state; try { state = JSON.parse(get(CHAT)) || null; } catch { state = null; }
+// state = { system, title, history: [{role, content}], view: [{role, text}] }
+const persist = () => set(CHAT, state ? JSON.stringify(state) : null);
+
+function systemPrompt(course, topic, mode, weak){
+  return `You are a patient, encouraging nursing tutor for a BSN student at ECPI University (Cohort 38) preparing for ATI Content Mastery assessments and course exams. Course focus: ${COURSES[course]}.${topic ? ` Session topic: ${topic}.` : ""}
+${weak.length ? `Topics the student logged as weak on ATI reports: ${weak.join("; ")}. Weave these in when relevant.` : ""}
+
+How to teach:
+- Teach in short chunks (a few sentences or a small list), then stop and check understanding with one question. Never dump a whole chapter.
+- Prefer mechanism over memorization: why the drug or diet works, what goes wrong in the disease, what the nurse assesses, does and teaches.
+- Use ATI and NCLEX priority frameworks where they apply: ABCs, Maslow, the nursing process (assess before intervening), safety and least restrictive, acute over chronic, unstable over stable.
+- Give memory hooks (drug suffixes, mnemonics) when they genuinely help.
+- When the student answers, say clearly whether it's right, correct misconceptions directly and kindly, and build on what they got right.
+
+Mode for this session: ${{
+  teach: "TEACH. Explain the topic in chunks. After each chunk ask the student to explain it back in their own words or answer one quick check question. Every few chunks, give one ATI-style question.",
+  quiz: "QUIZ. Ask one ATI-style question at a time (mostly 4-option multiple choice, about 1 in 4 select-all-that-apply, labeled). Wait for the answer before revealing anything. Then give the correct answer and a one-line rationale for EVERY option, plus the test-taking principle it tests. Keep a running score like 'Score: 3/4'. Adapt difficulty: harder after right answers, revisit the concept after misses. After 10 questions, summarize weak spots and suggest what to remediate.",
+  case: "NGN CASE STUDY. Run an unfolding clinical case in stages (assessment cues, then analysis, then prioritizing hypotheses, then actions, then evaluating outcomes). At each stage give the student data and one Next-Gen style item (matrix, highlight, drag-and-drop described in text, or bowtie). Wait for their answer, score it, explain, then unfold the next stage.",
+  explain: "EXPLAIN A MISS. The student will paste a practice question they got wrong (and maybe their answer). Explain why the correct answer is right and each other option is wrong, name the concept and the test-taking strategy, then give two similar new questions to check they've got it."
+}[mode]}
+
+Formatting: plain, readable text for a phone screen. Use **bold** for key terms and short lists. No tables. Keep each reply under about 250 words unless the student asks for more.
+Accuracy: stick to standard, current nursing references. If something varies by facility or textbook, say so. If you're not sure, say so rather than guessing. This is study help, not clinical advice for real patients.`;
+}
+function firstMessage(course, topic, mode){
+  const t = topic || (course === "any" ? "the highest-yield ATI topics" : "the highest-yield topics in this course");
+  return { teach: `Teach me ${t}. Start with what I most need to know for my ATI.`,
+    quiz: `Quiz me on ${t}, ATI-style. One question at a time.`,
+    case: `Give me an unfolding NGN case study on ${t}.`,
+    explain: `I'm going to paste an ATI practice question I got wrong${topic ? ` (topic: ${topic})` : ""}. Ready?` }[mode];
+}
+
+/* ---------- tiny safe markdown ---------- */
+function md(src){
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const out = []; let list = null;
+  for (const raw of String(src).split("\n")) {
+    const l = raw.trimEnd(), ul = l.match(/^\s*[-*•]\s+(.*)/), ol = l.match(/^\s*\d+[.)]\s+(.*)/), h = l.match(/^#{1,4}\s+(.*)/);
+    if (ul || ol) { const tag = ul ? "ul" : "ol"; if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); out.push(`<${tag}>`); list = { tag }; } out.push(`<li>${inline((ul || ol)[1])}</li>`); continue; }
+    if (list) { out.push(`</${list.tag}>`); list = null; }
+    if (h) out.push(`<h4>${inline(h[1])}</h4>`); else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  if (list) out.push(`</${list.tag}>`);
+  return out.join("");
+}
+
+/* ---------- UI ---------- */
+function renderModes(){ $("#modes").innerHTML = Object.entries(MODES).map(([k, [b, s]]) => `<button class="mode" data-mode="${k}" aria-pressed="${k === mode}"><b>${b}</b><span>${s}</span></button>`).join(""); }
+function weakTopics(course){
+  let a = {}; try { a = JSON.parse(get("ati.v1")) || {}; } catch {}
+  return (a.rem || []).filter(r => !r.done && (course === "any" || r.course === course)).map(r => r.topic).slice(0, 12);
+}
+function renderWeak(){
+  const w = weakTopics($("#course").value);
+  $("#weak").innerHTML = w.length ? `<span class="small muted" style="align-self:center">From your ATI tracker:</span>${w.map(t => `<button class="btn sm" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}` : "";
+}
+function renderKey(){
+  const has = !!get(KEY);
+  $("#keyChip").innerHTML = `<span class="chip${has ? "" : " hot"}">${has ? "key saved" : "needs a key"}</span>`;
+  $("#keyBox").open = !has;
+}
+function renderChat(streaming){
+  const v = state?.view || [];
+  $("#chat").innerHTML = (state ? `<div class="lbl" style="margin:0">${esc(state.title)}</div>` : "") + v.map((m, i) =>
+    `<div class="msg ${m.role}"><div class="who">${m.role === "user" ? "You" : m.role === "err" ? "Problem" : "Tutor"}</div><div class="${streaming && i === v.length - 1 ? "cursor" : ""}">${m.role === "user" ? esc(m.text).replace(/\n/g, "<br>") : md(m.text)}</div></div>`).join("");
+}
+const scrollEnd = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+/* ---------- Claude ---------- */
+let current = null;
+async function ask(text){
+  const apiKey = get(KEY);
+  if (!apiKey) { renderKey(); $("#key").focus(); return; }
+  if (!state) return;
+  state.history.push({ role: "user", content: text });
+  state.view.push({ role: "user", text }, { role: "bot", text: "" });
+  persist(); renderChat(true); scrollEnd();
+  const out = state.view[state.view.length - 1];
+  $("#send").hidden = true; $("#stop").hidden = false; $("#input").disabled = true;
+  try {
+    const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+    current = client.beta.messages.stream({
+      model: "claude-opus-5-5",
+      max_tokens: 16000,
+      output_config: { effort: "medium" },
+      cache_control: { type: "ephemeral" },
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system: state.system,
+      messages: state.history
+    });
+    let last = 0;
+    for await (const ev of current) {
+      if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+        out.text += ev.delta.text;
+        if (Date.now() - last > 60) { last = Date.now(); renderChat(true); }
+      }
+    }
+    const final = await current.finalMessage();
+    if (final.stop_reason === "refusal") {
+      out.text += (out.text ? "\n\n" : "") + "_The tutor couldn't answer that one. Try rephrasing, or ask about a different part of the topic._";
+      state.history.pop();
+    } else {
+      state.history.push({ role: "assistant", content: final.content });
+      if (final.stop_reason === "max_tokens") out.text += "\n\n_(Reply cut off. Say \"continue\".)_";
+    }
+  } catch (e) {
+    const aborted = e instanceof Anthropic.APIUserAbortError || e?.name === "AbortError";
+    if (aborted) {
+      if (out.text) state.history.push({ role: "assistant", content: out.text + "\n\n[stopped by the student]" }); else { state.history.pop(); state.view.pop(); state.view.pop(); }
+    } else {
+      state.history.pop(); state.view.pop();
+      const msg = e instanceof Anthropic.AuthenticationError ? "That API key didn't work. Check it under Connect Claude."
+        : e instanceof Anthropic.PermissionDeniedError ? "This key isn't allowed to use that model. Check your Anthropic console."
+        : e instanceof Anthropic.RateLimitError ? "Too many requests or out of credit. Wait a minute, or check billing in the Anthropic console."
+        : e instanceof Anthropic.APIConnectionError ? "Couldn't reach Anthropic. Check your internet connection."
+        : e instanceof Anthropic.APIError ? `Anthropic returned an error (${e.status ?? "?"}): ${e.message}`
+        : `Something went wrong: ${e?.message || e}`;
+      state.view.push({ role: "err", text: msg });
+      if (e instanceof Anthropic.AuthenticationError) { $("#keyBox").open = true; }
+    }
+  } finally {
+    current = null; persist(); renderChat(false); scrollEnd();
+    $("#send").hidden = false; $("#stop").hidden = true; $("#input").disabled = false; $("#input").focus();
+  }
+}
+
+function start(){
+  const course = $("#course").value, topic = $("#topic").value.trim();
+  state = { system: systemPrompt(course, topic, mode, weakTopics(course)), title: `${MODES[mode][0]} · ${$("#course").selectedOptions[0].text}${topic ? " · " + topic : ""}`, history: [], view: [] };
+  persist();
+  ask(firstMessage(course, topic, mode));
+}
+
+$("#modes").onclick = e => { const b = e.target.closest("[data-mode]"); if (b) { mode = b.dataset.mode; renderModes(); } };
+$("#weak").onclick = e => { const b = e.target.closest("[data-topic]"); if (b) $("#topic").value = b.dataset.topic; };
+$("#course").onchange = renderWeak;
+$("#start").onclick = start;
+$("#reset").onclick = () => { if (!state || confirm("Clear this conversation?")) { state = null; persist(); renderChat(); } };
+$("#saveKey").onclick = () => { const k = $("#key").value.trim(); if (!k) return; set(KEY, k); $("#key").value = ""; renderKey(); };
+$("#clearKey").onclick = () => { set(KEY, null); renderKey(); };
+$("#stop").onclick = () => current?.abort();
+const send = () => {
+  const t = $("#input").value.trim(); if (!t || current) return;
+  if (!state) { $("#topic").value ||= t; start(); $("#input").value = ""; return; }
+  $("#input").value = ""; ask(t);
+};
+$("#send").onclick = send;
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+
+renderModes(); renderWeak(); renderKey(); renderChat();
+if (params.get("topic") && !state?.view?.length) $("#start").focus();
+</script>
+</body>
+</html>
