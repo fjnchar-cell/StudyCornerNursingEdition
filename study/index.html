@@ -123,9 +123,9 @@ function courseView(key){
   c.guides.forEach(([t, f, d]) => h += tool(`../guides/${f}`, "rose", t, "Guide", esc(d)));
   c.exams.forEach(([t, d, ch, pts]) => h += sec(t, dateChip(d) + (ch ? chip(ch) : ""),
     pts.map(p => line(esc(p), "", "")).join("") + line("", "", `<a class="btn sm" href="../tutor/?course=${key}&mode=quiz">Quiz me</a><a class="btn sm" href="../ati/#remediation">Remediation</a>`), daysTo(d) >= 0 && daysTo(d) <= 3));
-  const pods = PODS.filter(e => podCourse(e) === key).sort((a, b) => String(b.added || "").localeCompare(String(a.added || "")));
+  const pods = PODS.filter(e => podCourse(e) === key).sort((a, b) => String(b.published || b.added || "").localeCompare(String(a.published || a.added || "")));
   if (pods.length) h += sec("Podcasts", chip(`${pods.length} episode${pods.length > 1 ? "s" : ""}`), pods.map(e =>
-    line(esc(e.title), [esc(e.category), e.duration ? `${Math.round(e.duration / 60)} min` : ""].filter(Boolean).join(" · "), `<a class="btn sm pri" href="../podcasts/#ep-${encodeURIComponent(e.id)}">Listen</a>`)).join(""));
+    line(esc(e.title), [esc(e.subject || e.category), e.duration ? `${Math.round(e.duration / 60)} min` : ""].filter(Boolean).join(" · "), `<a class="btn sm pri" href="../podcasts/#ep-${encodeURIComponent(e.id)}">Listen</a>`)).join(""));
   if (decks.length) h += sec("Lecture decks", chip(`${decks.length} weeks`), decks.map(d => {
     const dq = BANK.filter(q => q.deck === d.id);
     return line(esc(d.name), `${esc(d.ch)} · ${dq.length} questions`, `${stat(dq)}<a class="btn sm pri" href="quiz.html?deck=${d.id}&start=1">Quiz</a><a class="btn sm" href="../decks/${encodeURI(d.file)}" download>Slides</a>`);
@@ -140,12 +140,12 @@ function courseView(key){
   return h;
 }
 
-/* Which course tab an episode belongs on: its course code from the sync, else a guess from its category. */
+/* Which course tab an episode belongs on: its course code, else a guess from its subject, category and title. */
 const podCourse = e => {
   const hit = Object.keys(COURSES).find(k => COURSES[k].code === e.course);
   if (hit) return hit;
-  const c = String(e.category || "");
-  return /pharm/i.test(c) ? "pharm" : /nutri|diet|digest/i.test(c) ? "nutrition" : "medsurg";
+  const c = [e.subject, e.category, e.title].join(" ");
+  return /pharm/i.test(c) ? "pharm" : /nutri|diet|digest|swallow/i.test(c) ? "nutrition" : "medsurg";
 };
 
 /* ---------- tools + archive ---------- */
@@ -215,7 +215,7 @@ $("#tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) re
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) { cur = h; render(); } });
 render();
 
-fetch("../podcasts/episodes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(e => { if (Array.isArray(e)) { PODS = e; if (cur !== "archive") render(); } }).catch(() => {});
+fetch("../podcasts/episodes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(e => { if (Array.isArray(e)) { PODS = e.filter(x => x && x.audio && String(x.published || x.added || "") >= "2026-10-01"); if (cur !== "archive") render(); } }).catch(() => {});
 fetch("../notes/notes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(n => { if (Array.isArray(n)) { NOTES = n; if (cur === "tools") render(); } }).catch(() => {});
 })();
 </script>

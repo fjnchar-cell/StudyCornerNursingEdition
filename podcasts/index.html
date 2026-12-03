@@ -61,7 +61,31 @@ audio{width:100%;margin-top:14px;height:40px;color-scheme:dark}
 .hit{margin-top:10px;font-size:13.5px;color:var(--muted);border-left:3px solid var(--yellow);padding-left:10px}
 mark{background:var(--yellow);color:#1A1405;border-radius:3px;padding:0 2px}
 .empty{margin-top:16px;padding:22px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);text-align:center}
-@media (max-width:560px){ .ep{padding:16px} .top{grid-template-columns:38px minmax(0,1fr);gap:12px} .ic{width:38px;height:38px;border-radius:10px} }
+.ic{border:0;cursor:pointer;padding:0}
+.ic:hover{background:var(--yellow)}
+.ep.target{border-color:var(--yellow)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--violet)}
+/* one sticky player for every episode */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(17,28,49,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.player .in{max-width:760px;margin:0 auto;display:grid;gap:8px}
+.p-top{display:flex;align-items:center;gap:10px;min-width:0}
+.p-title{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-title small{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.p-close{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;padding:6px 10px;cursor:pointer}
+.p-ctl{display:flex;align-items:center;gap:8px}
+.pb{flex:none;display:grid;place-items:center;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:12px;min-width:46px;height:44px;font:700 13px var(--mono);cursor:pointer}
+.pb.main{background:var(--yellow);border-color:var(--yellow);color:#1A1405;min-width:52px;border-radius:99px}
+.seek{flex:1;min-width:0;display:grid;gap:2px}
+.seek input{width:100%;accent-color:var(--violet);margin:0;height:24px}
+.seek .tm{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.speeds{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.speeds::-webkit-scrollbar{display:none}
+.speeds span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.speeds button{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:99px;padding:5px 11px;font:700 12.5px var(--mono);cursor:pointer;min-height:32px}
+.speeds button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#14102A}
+body.has-player .wrap{padding-bottom:200px}
+@media (max-width:560px){ .ep{padding:16px} .top{grid-template-columns:38px minmax(0,1fr);gap:12px} .ic{width:38px;height:38px;border-radius:10px} .pb{min-width:44px} .p-ctl{gap:6px} .speeds span{display:none} .speeds button{flex:1;padding:5px 4px} }
 </style>
 </head>
 <body>
@@ -69,27 +93,55 @@ mark{background:var(--yellow);color:#1A1405;border-radius:3px;padding:0 2px}
   <header>
     <div class="crumbs"><a href="../">Shift Board</a> / <a href="../study/">Study</a> / Podcasts</div>
     <h1>Podcast <span>Library</span></h1>
-    <p class="sub">NotebookLM study podcasts, by topic. Search covers titles, topics and any published transcripts.</p>
+    <p class="sub">NotebookLM study podcasts from October 2026 on, by subject. Search covers titles, subjects, topics and any published transcripts.</p>
     <label class="search" for="q">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="q" placeholder="Search episodes and transcripts…" autocomplete="off">
     </label>
-    <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+    <div class="chips" id="cats" role="group" aria-label="Filter by subject"></div>
   </header>
   <div class="count" id="count"></div>
   <main id="list"></main>
+</div>
+<div class="player" id="player" hidden aria-label="Audio player">
+  <div class="in">
+    <div class="p-top"><div class="p-title" id="p-title"></div><button class="p-close" id="p-close" aria-label="Close player">×</button></div>
+    <div class="p-ctl">
+      <button class="pb" id="p-back" aria-label="Back 15 seconds">−15</button>
+      <button class="pb main" id="p-play" aria-label="Play">▶</button>
+      <button class="pb" id="p-fwd" aria-label="Forward 30 seconds">+30</button>
+      <div class="seek"><input type="range" id="p-seek" min="0" max="0" step="1" value="0" aria-label="Position"><div class="tm"><span id="p-cur">0:00</span><span id="p-dur">0:00</span></div></div>
+    </div>
+    <div class="speeds" id="p-speeds" role="group" aria-label="Playback speed"><span>Speed</span></div>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
 </div>
 <script>
 (() => {
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mins = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
-const POS = "studycorner.podcast.pos";
-let pos = {}; try { pos = JSON.parse(localStorage.getItem(POS)) || {}; } catch {}
-const savePos = () => { try { localStorage.setItem(POS, JSON.stringify(pos)); } catch {} };
-let EPS = [], cat = new URLSearchParams(location.search).get("cat") || "All", q = "";
-const ICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const mins = s => !s ? "" : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
+const clock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+// Only episodes published on or after this date are listed.
+const SINCE = "2026-10-01";
+const SUBJECTS = ["Pharmacology", "Pathophysiology", "Med-Surg", "Fundamentals", "Health Assessment"];
+const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const POS = "studycorner.podcast.pos", RATE = "studycorner.podcast.rate";
+let pos = read(POS, {}); if (typeof pos !== "object" || !pos) pos = {};
+let rate = SPEEDS.includes(read(RATE, 1)) ? read(RATE, 1) : 1;
+const params = new URLSearchParams(location.search);
+let EPS = [], subject = params.get("subject") || params.get("cat") || "All", q = "", cur = null;
+if (!SUBJECTS.includes(subject)) subject = "All";
+const ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>`;
+const PAUSE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
+
+// Older entries have a topic category instead of a subject.
+const LEGACY = { Pharmacology: "Pharmacology", Nutrition: "Fundamentals", Fundamentals: "Fundamentals", "Health Assessment": "Health Assessment", Pathophysiology: "Pathophysiology" };
+const subjectOf = e => SUBJECTS.includes(e.subject) ? e.subject : (LEGACY[e.category] || "Med-Surg");
 
 function snippet(text, term){
   const i = text.toLowerCase().indexOf(term); if (i < 0) return "";
@@ -97,51 +149,116 @@ function snippet(text, term){
   return (a ? "…" : "") + esc(text.slice(a, i)) + "<mark>" + esc(text.slice(i, i + term.length)) + "</mark>" + esc(text.slice(i + term.length, b)) + (b < text.length ? "…" : "");
 }
 function render(){
-  const cats = ["All", ...[...new Set(EPS.map(e => e.category))].sort()];
-  $("#cats").innerHTML = cats.length > 2 ? cats.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)} ${c === "All" ? EPS.length : EPS.filter(e => e.category === c).length}</button>`).join("") : "";
+  const count = s => s === "All" ? EPS.length : EPS.filter(e => e._s === s).length;
+  $("#cats").innerHTML = ["All", ...SUBJECTS].map(s => `<button class="chip" data-cat="${esc(s)}" aria-pressed="${s === subject}">${esc(s)} ${count(s)}</button>`).join("");
   const t = q.toLowerCase();
-  const list = EPS.filter(e => (cat === "All" || e.category === cat) && (!t || [e.title, e.description, e.category, e.course, e.text].join(" ").toLowerCase().includes(t)));
-  $("#count").textContent = EPS.length ? `${list.length} episode${list.length === 1 ? "" : "s"}` : "";
-  if (!EPS.length) { $("#list").innerHTML = `<div class="empty">No episodes published yet. New NotebookLM podcasts show up here once they're approved.</div>`; return; }
-  if (!list.length) { $("#list").innerHTML = `<div class="empty">No episodes match “${esc(q)}”.</div>`; return; }
+  const list = EPS.filter(e => (subject === "All" || e._s === subject) && (!t || [e.title, e.description, e._s, e.category, e.course, e.text].join(" ").toLowerCase().includes(t)));
+  $("#count").textContent = EPS.length ? `${list.length} episode${list.length === 1 ? "" : "s"}${subject === "All" ? "" : " · " + subject}` : "";
+  if (!EPS.length) { $("#list").innerHTML = `<div class="empty">No episodes from October 2026 on yet. New NotebookLM podcasts show up here once they're imported and uploaded.</div>`; return; }
+  if (!list.length) { $("#list").innerHTML = `<div class="empty">No ${subject === "All" ? "" : esc(subject) + " "}episodes${q ? ` match “${esc(q)}”` : " yet"}.</div>`; return; }
   $("#list").innerHTML = list.map(e => {
-    const inText = t && e.text && ![e.title, e.description, e.category, e.course].join(" ").toLowerCase().includes(t);
-    return `<article class="ep" id="ep-${esc(e.id)}">
-      <div class="top"><div class="ic">${ICON}</div><div style="min-width:0">
+    const inText = t && e.text && ![e.title, e.description, e._s, e.category, e.course].join(" ").toLowerCase().includes(t);
+    const p = pos[e.id] || 0, playing = cur && cur.id === e.id && !audio.paused;
+    const date = episodeDate(e);
+    return `<article class="ep${cur && cur.id === e.id ? " playing" : ""}" id="ep-${esc(e.id)}">
+      <div class="top"><button class="ic" data-play="${esc(e.id)}" aria-label="${playing ? "Pause" : "Play"} ${esc(e.title)}">${playing ? PAUSE : ICON}</button><div style="min-width:0">
         <h2>${esc(e.title)}</h2>
-        <div class="meta"><span class="tag">${esc(e.category)}</span>${e.course ? `<span class="tag c">${esc(e.course)}</span>` : ""}<span>${mins(e.duration)}</span>${e.added ? `<span>· ${esc(new Date(e.added + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span>` : ""}</div>
+        <div class="meta"><span class="tag">${esc(e._s)}</span>${e.category && e.category !== e._s ? `<span class="tag c">${esc(e.category)}</span>` : ""}${e.course ? `<span class="tag c">${esc(e.course)}</span>` : ""}${e.duration ? `<span>${mins(e.duration)}</span>` : ""}${date ? `<span>· ${esc(new Date(date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span>` : ""}</div>
       </div></div>
       ${e.description ? `<p class="desc">${esc(e.description)}</p>` : ""}
       ${inText ? `<div class="hit">${snippet(e.text, t)}</div>` : ""}
-      <audio controls preload="none" data-id="${esc(e.id)}" src="${esc(e.audio)}">${e.captions ? `<track kind="captions" srclang="en" label="English" src="${esc(e.captions)}">` : ""}</audio>
-      <div class="acts">${e.transcript ? `<button class="btn" data-tx="${esc(e.id)}" aria-expanded="false">Show transcript</button><a class="btn" href="${esc(e.transcript)}" download="${esc(e.id)}-transcript.txt">Download transcript</a>` : ""}${pos[e.id] > 20 ? `<span class="meta" style="margin:0">Resumes at ${Math.floor(pos[e.id] / 60)}:${String(Math.floor(pos[e.id] % 60)).padStart(2, "0")}</span>` : ""}</div>
+      ${p > 20 && e.duration ? `<div class="bar" title="Listened to ${clock(p)}"><i style="width:${Math.min(100, p / e.duration * 100).toFixed(1)}%"></i></div>` : ""}
+      <div class="acts">${p > 20 ? `<span class="meta" style="margin:0">Resumes at ${clock(p)}</span>` : ""}${e.transcript ? `<button class="btn" data-tx="${esc(e.id)}" aria-expanded="false">Show transcript</button><a class="btn" href="${esc(e.transcript)}" download="${esc(e.id)}-transcript.txt">Download transcript</a>` : ""}</div>
       <div class="tx" id="tx-${esc(e.id)}" hidden></div>
     </article>`;
   }).join("");
 }
+const episodeDate = e => e.published || e.added || "";
+
+// ---------- player ----------
+const audio = $("#audio");
+$("#p-speeds").insertAdjacentHTML("beforeend", SPEEDS.map(r => `<button data-rate="${r}" aria-pressed="${r === rate}">${r}×</button>`).join(""));
+function setRate(r){
+  rate = r; audio.playbackRate = r; audio.defaultPlaybackRate = r; store(RATE, r);
+  document.querySelectorAll("[data-rate]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.rate === r)));
+}
+function savePos(){ if (cur && audio.currentTime) { pos[cur.id] = audio.currentTime; store(POS, pos); } }
+function load(e, play = true){
+  if (cur && cur.id === e.id) { play && (audio.paused ? audio.play() : audio.pause()); return; }
+  savePos();
+  cur = e;
+  audio.src = e.audio;
+  setRate(rate);
+  $("#p-title").innerHTML = `<small>${esc(e._s)}</small>${esc(e.title)}`;
+  $("#player").hidden = false; document.body.classList.add("has-player");
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: "Nursing Podcast Library", album: e._s });
+  if (play) audio.play().catch(() => {});
+  render();
+}
+function skip(d){ if (cur) audio.currentTime = Math.max(0, Math.min((audio.duration || Infinity) - 1, audio.currentTime + d)); }
+function paint(){
+  const playing = !audio.paused;
+  $("#p-play").textContent = playing ? "❚❚" : "▶"; $("#p-play").setAttribute("aria-label", playing ? "Pause" : "Play");
+  document.querySelectorAll("[data-play]").forEach(b => { const on = cur && b.dataset.play === cur.id && playing; b.innerHTML = on ? PAUSE : ICON; });
+  document.querySelectorAll(".ep").forEach(a => a.classList.toggle("playing", !!cur && a.id === "ep-" + cur.id));
+}
+audio.addEventListener("loadedmetadata", () => {
+  $("#p-seek").max = Math.floor(audio.duration) || 0; $("#p-dur").textContent = clock(audio.duration);
+  const p = cur && pos[cur.id]; if (p > 20 && p < audio.duration - 15) audio.currentTime = p;
+  audio.playbackRate = rate;
+});
+let lastSave = 0, seeking = false;
+audio.addEventListener("timeupdate", () => {
+  if (!seeking) $("#p-seek").value = Math.floor(audio.currentTime);
+  $("#p-cur").textContent = clock(audio.currentTime);
+  if (Math.abs(audio.currentTime - lastSave) > 5) { lastSave = audio.currentTime; savePos(); }
+  if ("mediaSession" in navigator && navigator.mediaSession.setPositionState && audio.duration) {
+    try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate }); } catch {}
+  }
+});
+audio.addEventListener("play", paint); audio.addEventListener("pause", () => { savePos(); paint(); });
+audio.addEventListener("ended", () => { if (cur) { delete pos[cur.id]; store(POS, pos); } paint(); render(); });
+audio.addEventListener("error", () => { if (cur) $("#p-title").innerHTML = `<small>Can't play</small>${esc(cur.title)} — check your connection and try again.`; });
+$("#p-seek").addEventListener("input", e => { seeking = true; $("#p-cur").textContent = clock(+e.target.value); });
+$("#p-seek").addEventListener("change", e => { audio.currentTime = +e.target.value; seeking = false; });
+$("#p-play").addEventListener("click", () => cur && (audio.paused ? audio.play() : audio.pause()));
+$("#p-back").addEventListener("click", () => skip(-15));
+$("#p-fwd").addEventListener("click", () => skip(30));
+$("#p-close").addEventListener("click", () => { audio.pause(); savePos(); cur = null; audio.removeAttribute("src"); audio.load(); $("#player").hidden = true; document.body.classList.remove("has-player"); render(); });
+if ("mediaSession" in navigator) {
+  const h = { play: () => audio.play(), pause: () => audio.pause(), seekbackward: () => skip(-15), seekforward: () => skip(30), seekto: d => { audio.currentTime = d.seekTime; } };
+  for (const [k, fn] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, fn); } catch {} }
+}
+window.addEventListener("pagehide", savePos);
+document.addEventListener("keydown", e => {
+  if (!cur || e.target.closest("input,textarea,button")) return;
+  if (e.key === " ") { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+  else if (e.key === "ArrowLeft") skip(-15); else if (e.key === "ArrowRight") skip(30);
+});
 
 document.addEventListener("click", ev => {
-  const c = ev.target.closest("[data-cat]"); if (c) { cat = c.dataset.cat; render(); return; }
+  const r = ev.target.closest("[data-rate]"); if (r) { setRate(+r.dataset.rate); return; }
+  const c = ev.target.closest("[data-cat]"); if (c) { subject = c.dataset.cat; const u = new URL(location.href); u.searchParams.delete("cat"); subject === "All" ? u.searchParams.delete("subject") : u.searchParams.set("subject", subject); history.replaceState(null, "", u); render(); return; }
+  const p = ev.target.closest("[data-play]"); if (p) { const e = EPS.find(x => x.id === p.dataset.play); if (e) load(e); return; }
   const b = ev.target.closest("[data-tx]"); if (!b) return;
   const e = EPS.find(x => x.id === b.dataset.tx), box = $("#tx-" + CSS.escape(e.id));
   if (!box.hidden) { box.hidden = true; b.textContent = "Show transcript"; b.setAttribute("aria-expanded", "false"); return; }
   box.hidden = false; b.textContent = "Hide transcript"; b.setAttribute("aria-expanded", "true");
   if (!box.dataset.loaded) { box.textContent = "Loading…"; fetch(e.transcript).then(r => r.text()).then(t => { box.textContent = t.trim(); box.dataset.loaded = "1"; }).catch(() => { box.textContent = "Couldn't load the transcript."; }); }
 });
-// One episode plays at a time, and each remembers where you stopped.
-document.addEventListener("play", ev => {
-  if (ev.target.tagName !== "AUDIO") return;
-  document.querySelectorAll("audio").forEach(a => { if (a !== ev.target) a.pause(); a.closest(".ep").classList.toggle("playing", a === ev.target); });
-}, true);
-document.addEventListener("loadedmetadata", ev => { const a = ev.target; if (a.tagName === "AUDIO" && pos[a.dataset.id] > 20 && pos[a.dataset.id] < a.duration - 15) a.currentTime = pos[a.dataset.id]; }, true);
-document.addEventListener("timeupdate", ev => { const a = ev.target; if (a.tagName !== "AUDIO") return; if (Math.abs((pos[a.dataset.id] || 0) - a.currentTime) > 5) { pos[a.dataset.id] = a.currentTime; savePos(); } }, true);
-document.addEventListener("ended", ev => { const a = ev.target; if (a.tagName === "AUDIO") { delete pos[a.dataset.id]; savePos(); } }, true);
-$("#q").addEventListener("input", e => { q = e.target.value.trim(); render(); });
+let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim(); render(); }, 120); });
 
 fetch("episodes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []).then(d => {
-  EPS = Array.isArray(d) ? d : [];
+  EPS = (Array.isArray(d) ? d : [])
+    .filter(e => e && e.id && e.audio && episodeDate(e) >= SINCE)
+    .map(e => ({ ...e, _s: subjectOf(e) }))
+    .sort((a, b) => episodeDate(b).localeCompare(episodeDate(a)) || String(a.title).localeCompare(String(b.title)));
   render();
-  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  const m = location.hash.match(/^#ep-(.+)$/);
+  if (m) {
+    const id = decodeURIComponent(m[1]), e = EPS.find(x => x.id === id);
+    if (e) { if (subject !== "All" && subject !== e._s) { subject = "All"; render(); } load(e, false); const t = document.getElementById("ep-" + id); t.classList.add("target"); t.scrollIntoView({ block: "center" }); }
+  }
 });
 })();
 </script>
