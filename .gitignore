@@ -1,0 +1,8 @@
+# Podcast audio is hosted outside this public repository (see tools/PODCASTS.md).
+*.m4a
+*.mp3
+*.wav
+*.aac
+# Importer scratch files; settings and backups live in ~/.nursing-podcasts/, not here.
+*.tmp
+__pycache__/
