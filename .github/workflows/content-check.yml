@@ -1,0 +1,20 @@
+# Runs tools/check_public.py on every pull request and push to main: no audio files, nothing from
+# private/, no oversized files, valid episodes.json and notes.json, and no email addresses, phone
+# numbers or patient identifiers in anything published. It only reads the repository.
+name: Content safety check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/check_public.py

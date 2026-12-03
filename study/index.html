@@ -165,9 +165,12 @@ const TOOLS = () => [
     ["../guides/dosage-calculation-drill.html", "yellow", "Dosage Calculation Drill", "Math", "Weight-based dosing, IV rates, reconstitution"]
   ]],
   ["Listen", [
-    ["../podcasts/", "cyan", "Podcast Library", "Audio", PODS.length ? `${PODS.length} NotebookLM episodes · ${[...new Set(PODS.map(e => e.category))].join(", ")}` : "NotebookLM study podcasts by topic, with search and transcripts"]
+    ["../podcasts/", "cyan", "Podcast Library", "Audio", PODS.length ? `${PODS.length} NotebookLM episodes · ${[...new Set(PODS.map(e => e.subject || e.category))].join(", ")}` : "NotebookLM study podcasts by topic, with search and transcripts"]
   ]],
-  ...(NOTES.length ? [["My notes", NOTES.map(n => [`../notes/${encodeURIComponent(n.file)}`, "rose", n.title, "PDF", `${esc(n.folder || "Notability")} · ${n.kb >= 1024 ? (n.kb / 1024).toFixed(1) + " MB" : n.kb + " KB"}`, "", true])]] : [])
+  ["My notes", [
+    ["../notes/", "rose", "Notes Library", "Notability", NOTES.length ? `${NOTES.length} notes · search titles and typed text` : "Notability PDFs by subject, with search"],
+    ...NOTES.map(n => [`../notes/${encodeURIComponent(n.file)}`, "rose", n.title, "PDF", `${esc(n.folder || "Notability")} · ${n.kb >= 1024 ? (n.kb / 1024).toFixed(1) + " MB" : n.kb + " KB"}`, "", true])
+  ]]
 ];
 const ARCHIVE = [
   ["Quarter 1 review", [
@@ -185,8 +188,8 @@ function toolsView(){
   const groups = TOOLS().map(([g, items]) => [g, items.filter(i => hit(g, i[2], i[3], i[4]))]).filter(([, i]) => i.length);
   return `<label class="search"><span aria-hidden="true">&#128269;</span><input type="search" id="tq" placeholder="Search all study tools…" value="${esc(query)}" autocomplete="off"></label>
   <div id="tl" class="view">${groups.length ? groups.map(([g, items]) => `<div class="lbl">${esc(g)}</div>${items.map(i => tool(...i)).join("")}`).join("") : `<div class="empty">No tools match.</div>`}</div>
-  ${sec("Adding new content", "", `<p class="small muted" style="margin:0"><b>NotebookLM podcast:</b> download the Audio Overview into <b>Nursing Website Content / NotebookLM Podcasts</b>, run the sync on the PC, set <b>approved</b> to yes in <code>episodes.csv</code>, sync again with publishing on.</p>
-    <p class="small muted" style="margin:0"><b>Notability note:</b> copy the PDF into <b>Approved for Website</b> and sync with publishing on. Removing it takes it off the site at the next sync.</p>
+  ${sec("Adding new content", "", `<p class="small muted" style="margin:0"><b>NotebookLM podcast:</b> download the Audio Overview into <b>Nursing Website Content / NotebookLM Podcasts</b>, then on the PC run <code>tools/podcasts.py</code> (import, transcribe, upload) and <code>tools/publish.py</code>. It goes live when the pull request is merged.</p>
+    <p class="small muted" style="margin:0"><b>Notability note:</b> copy the PDF into <b>Approved for Website</b>, run <code>tools/notes.py approved --apply</code> and <code>tools/publish.py</code>. Removing it takes it off the site the same way. Steps: <code>tools/CONTENT.md</code>.</p>
     <p class="small muted" style="margin:0">This site is public, so approve only material without names, grades or patient details. LevelUp RN membership files stay private: link to them, don't upload them.</p>
     <div class="row"><a class="btn sm" id="driveLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Open my Drive folder</a><a class="btn sm" href="https://notebooklm.google.com/" target="_blank" rel="noopener">NotebookLM</a><button class="btn sm" id="setDrive" type="button">Set folder link</button></div>`)}`;
 }

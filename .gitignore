@@ -1,4 +1,4 @@
-# Podcast audio is hosted outside this public repository (see tools/PODCASTS.md).
+# Podcast audio is hosted outside this public repository (see tools/CONTENT.md).
 *.m4a
 *.mp3
 *.wav
@@ -6,3 +6,5 @@
 # Importer scratch files; settings and backups live in ~/.nursing-podcasts/, not here.
 *.tmp
 __pycache__/
+# Private transcripts and note text for Claude Code; never published (see tools/CONTENT.md).
+private/
