@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nursing Notes</title>
+<meta name="theme-color" content="#0A1222">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Same "study mode" palette and cards as the Podcast Library. */
+:root{
+  color-scheme:dark;
+  --bg:#0A1222; --surface:#111C31; --raised:#16233C; --sunk:#0C1528; --line:#22324F;
+  --ink:#EAF0FA; --muted:#8C9BB8; --faint:#5C6C8A;
+  --blue:#5B9BFF; --blue-deep:#2156C9; --blue-wash:#13284D;
+  --yellow:#FFD34D; --yellow-wash:#2E2814; --violet:#B9A2FF; --violet-wash:#231C3D;
+  --display:"DM Serif Display", Georgia, serif;
+  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 85% -10%, rgba(185,162,255,.10), transparent 60%),radial-gradient(700px 400px at -10% 10%, rgba(255,211,77,.05), transparent 60%);background-attachment:fixed}
+a{color:var(--blue)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 80px}
+header{padding-block:28px 6px}
+.crumbs{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--yellow)}
+h1{font:400 clamp(38px,8vw,54px)/1 var(--display);margin:10px 0 0;color:var(--yellow)}
+h1 span{color:var(--ink)}
+.sub{color:var(--muted);margin-top:10px;max-width:60ch}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:0 16px;margin-top:20px}
+.search:focus-within{border-color:var(--violet)}
+.search svg{flex:none;color:var(--violet)}
+.search input{background:none;border:0;outline:0;padding:14px 0;width:100%;font-size:16px}
+.search input::placeholder{color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1A1405}
+.count{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.ep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-top:12px;min-width:0}
+.ep.playing{border-color:rgba(185,162,255,.6)}
+.top{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start}
+.ic{width:46px;height:46px;border-radius:12px;background:var(--violet);color:#14102A;display:grid;place-items:center}
+.ep h2{font:700 17px/1.3 var(--body);margin:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.tag{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--violet-wash);color:var(--violet)}
+.tag.c{background:var(--blue-wash);color:var(--blue)}
+.desc{margin:10px 0 0;color:var(--ink)}
+audio{width:100%;margin-top:14px;height:40px;color-scheme:dark}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--raised);padding:6px 11px;border-radius:9px;font-weight:700;font-size:13px;text-decoration:none;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--violet)}
+.tx{margin-top:12px;max-height:320px;overflow:auto;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--muted);white-space:pre-wrap}
+.hit{margin-top:10px;font-size:13.5px;color:var(--muted);border-left:3px solid var(--yellow);padding-left:10px}
+mark{background:var(--yellow);color:#1A1405;border-radius:3px;padding:0 2px}
+.empty{margin-top:16px;padding:22px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);text-align:center}
+.ic{border:0;cursor:pointer;padding:0}
+.ic:hover{background:var(--yellow)}
+.ep.target{border-color:var(--yellow)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--violet)}
+/* one sticky player for every episode */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(17,28,49,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.player .in{max-width:760px;margin:0 auto;display:grid;gap:8px}
+.p-top{display:flex;align-items:center;gap:10px;min-width:0}
+.p-title{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-title small{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.p-close{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;padding:6px 10px;cursor:pointer}
+.p-ctl{display:flex;align-items:center;gap:8px}
+.pb{flex:none;display:grid;place-items:center;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:12px;min-width:46px;height:44px;font:700 13px var(--mono);cursor:pointer}
+.pb.main{background:var(--yellow);border-color:var(--yellow);color:#1A1405;min-width:52px;border-radius:99px}
+.seek{flex:1;min-width:0;display:grid;gap:2px}
+.seek input{width:100%;accent-color:var(--violet);margin:0;height:24px}
+.seek .tm{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.speeds{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.speeds::-webkit-scrollbar{display:none}
+.speeds span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.speeds button{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:99px;padding:5px 11px;font:700 12.5px var(--mono);cursor:pointer;min-height:32px}
+.speeds button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#14102A}
+body.has-player .wrap{padding-bottom:200px}
+@media (max-width:560px){ .ep{padding:16px} .top{grid-template-columns:38px minmax(0,1fr);gap:12px} .ic{width:38px;height:38px;border-radius:10px} .pb{min-width:44px} .p-ctl{gap:6px} .speeds span{display:none} .speeds button{flex:1;padding:5px 4px} }
+.ic{text-decoration:none}
+.tag.g{background:rgba(52,211,153,.12);color:#34D399}
+.tag.m{background:var(--sunk);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="../">Shift Board</a> / <a href="../study/">Study</a> / Notes</div>
+    <h1>Nursing <span>Notes</span></h1>
+    <p class="sub">My Notability notes, by subject. Search covers titles and subjects, plus the text inside notes that have typed text. Handwritten pages are found by title.</p>
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Search notes…" autocomplete="off">
+    </label>
+    <div class="chips" id="cats" role="group" aria-label="Filter by subject"></div>
+  </header>
+  <div class="count" id="count"></div>
+  <main id="list"></main>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const size = kb => kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : (kb || 0) + " KB";
+const ICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`;
+const params = new URLSearchParams(location.search);
+let NOTES = [], folder = params.get("folder") || "All", q = "";
+
+function snippet(text, term){
+  const i = text.toLowerCase().indexOf(term); if (i < 0) return "";
+  const a = Math.max(0, i - 70), b = Math.min(text.length, i + term.length + 90);
+  return (a ? "…" : "") + esc(text.slice(a, i)) + "<mark>" + esc(text.slice(i, i + term.length)) + "</mark>" + esc(text.slice(i + term.length, b)) + (b < text.length ? "…" : "");
+}
+function render(){
+  const folders = [...new Set(NOTES.map(n => n.folder || "Notes"))].sort();
+  if (folder !== "All" && !folders.includes(folder)) folder = "All";
+  $("#cats").innerHTML = folders.length > 1 ? ["All", ...folders].map(f => `<button class="chip" data-cat="${esc(f)}" aria-pressed="${f === folder}">${esc(f)} ${f === "All" ? NOTES.length : NOTES.filter(n => (n.folder || "Notes") === f).length}</button>`).join("") : "";
+  const t = q.toLowerCase();
+  const list = NOTES.filter(n => (folder === "All" || (n.folder || "Notes") === folder) && (!t || [n.title, n.folder, n.text].join(" ").toLowerCase().includes(t)));
+  $("#count").textContent = NOTES.length ? `${list.length} note${list.length === 1 ? "" : "s"}` : "";
+  if (!NOTES.length) { $("#list").innerHTML = `<div class="empty">No notes published yet.</div>`; return; }
+  if (!list.length) { $("#list").innerHTML = `<div class="empty">No notes match “${esc(q)}”.</div>`; return; }
+  $("#list").innerHTML = list.map(n => {
+    const inText = t && n.text && ![n.title, n.folder].join(" ").toLowerCase().includes(t);
+    const href = encodeURIComponent(n.file);
+    return `<article class="ep" id="note-${esc(n.id)}">
+      <div class="top"><a class="ic" href="${href}" target="_blank" rel="noopener" aria-label="Open ${esc(n.title)}">${ICON}</a><div style="min-width:0">
+        <h2>${esc(n.title)}</h2>
+        <div class="meta"><span class="tag">${esc(n.folder || "Notes")}</span>${n.text ? `<span class="tag g">Searchable text</span>` : `<span class="tag m">Handwritten · title only</span>`}${n.pages ? `<span>${n.pages} page${n.pages == 1 ? "" : "s"}</span>` : ""}<span>· ${size(n.kb)}</span>${n.updated ? `<span>· ${esc(new Date(n.updated + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</span>` : ""}</div>
+      </div></div>
+      ${inText ? `<div class="hit">${snippet(n.text, t)}</div>` : ""}
+      <div class="acts"><a class="btn" href="${href}" target="_blank" rel="noopener">Open PDF</a><a class="btn" href="${href}" download>Download</a></div>
+    </article>`;
+  }).join("");
+}
+document.addEventListener("click", ev => {
+  const c = ev.target.closest("[data-cat]"); if (!c) return;
+  folder = c.dataset.cat; const u = new URL(location.href); folder === "All" ? u.searchParams.delete("folder") : u.searchParams.set("folder", folder); history.replaceState(null, "", u); render();
+});
+let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim(); render(); }, 120); });
+fetch("notes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []).then(d => {
+  NOTES = (Array.isArray(d) ? d : []).filter(n => n && n.file).sort((a, b) => String(a.folder).localeCompare(String(b.folder)) || String(a.title).localeCompare(String(b.title)));
+  render();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
+});
+})();
+</script>
+</body>
+</html>
